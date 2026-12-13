@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NANO FITNESS — Painel do Administrador</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>NANO FITNESS</h1>
+      <p>Painel do administrador 👑</p>
+    </div>
+    <div class="topo-acoes">
+      <span id="modo" class="selo">Carregando…</span>
+      <button id="btn-sair" class="btn btn-claro escondido" type="button">Sair</button>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main id="tela-login" class="login-wrap">
+    <form id="form-login" class="card login-card">
+      <h2>Entrar no painel</h2>
+      <p class="suave">
+        Usa o e-mail e a senha da tua conta de administrador.
+        Sem as chaves do Firebase ligadas, o painel abre em
+        <strong>modo demonstração</strong> com dados de exemplo:
+        qualquer e-mail e senha entram.
+      </p>
+      <label>E-mail
+        <input id="login-email" type="email" placeholder="teu@email.com" required>
+      </label>
+      <label>Senha
+        <input id="login-senha" type="password" placeholder="••••••••" required>
+      </label>
+      <p id="login-erro" class="erro escondido"></p>
+      <button class="btn btn-verde btn-grande" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <!-- Painel -->
+  <main id="tela-painel" class="escondido">
+    <nav class="abas" id="abas">
+      <button data-aba="resumo" class="aba ativa" type="button">Resumo</button>
+      <button data-aba="usuarios" class="aba" type="button">Usuários</button>
+      <button data-aba="treinos" class="aba" type="button">Treinos</button>
+      <button data-aba="denuncias" class="aba" type="button">Denúncias <span id="selo-denuncias" class="contador escondido"></span></button>
+      <button data-aba="trapacas" class="aba" type="button">Trapaças <span id="selo-trapacas" class="contador escondido"></span></button>
+      <button data-aba="incentivo" class="aba" type="button">Incentivo</button>
+      <button data-aba="anuncios" class="aba" type="button">Anúncios</button>
+      <button data-aba="rankings" class="aba" type="button">Rankings</button>
+      <button data-aba="configuracoes" class="aba" type="button">Configurações</button>
+    </nav>
+
+    <section id="aba-resumo" class="secao"></section>
+    <section id="aba-usuarios" class="secao escondido"></section>
+    <section id="aba-treinos" class="secao escondido"></section>
+    <section id="aba-denuncias" class="secao escondido"></section>
+    <section id="aba-trapacas" class="secao escondido"></section>
+    <section id="aba-incentivo" class="secao escondido"></section>
+    <section id="aba-anuncios" class="secao escondido"></section>
+    <section id="aba-rankings" class="secao escondido"></section>
+    <section id="aba-configuracoes" class="secao escondido"></section>
+  </main>
+
+  <div id="aviso" class="aviso escondido"></div>
+
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

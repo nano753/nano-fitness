@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">NANO FITNESS</string>
+    <!-- Login com Google: cole aqui o "ID do cliente da Web" do Firebase
+         (Authentication > Sign-in method > Google). Vazio = botão avisa que falta ligar. -->
+    <string name="google_web_client_id"></string>
+</resources>

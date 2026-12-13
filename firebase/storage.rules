@@ -1,0 +1,13 @@
+rules_version = '2';
+// Regras do Storage do NANO FITNESS — cole em Storage > Regras no Firebase Console.
+// Foto do treino fica em fotos_treinos/{uid}/{treinoId}.jpg
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /fotos_treinos/{uid}/{arquivo} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+.env
+*.keystore
+# google-services.json fica fora do GitHub público por cuidado;
+# guarde uma cópia sua e coloque em app/ ao importar.
+app/google-services.json

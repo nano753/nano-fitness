@@ -1,0 +1,102 @@
+rules_version = '2';
+// Regras do Firestore do NANO FITNESS — cole em Firestore Database > Regras no Firebase Console.
+// Admin = documento em administradores/{uid} criado manualmente no console.
+// O painel web usa as mesmas regras: só admin altera incentivo, anúncios,
+// configurações, banimento e moderação.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function ehAdmin() {
+      return logado() &&
+        exists(/databases/$(database)/documents/administradores/$(request.auth.uid));
+    }
+
+    match /usuarios/{uid} {
+      allow read: if logado();
+      allow create: if logado() && request.auth.uid == uid;
+      // A própria pessoa edita o perfil; admin pode banir/tornar admin.
+      allow update: if logado() && (request.auth.uid == uid || ehAdmin());
+      allow delete: if ehAdmin();
+    }
+
+    match /treinos/{treinoId} {
+      allow read: if logado();
+      allow create: if logado() && request.resource.data.donoId == request.auth.uid;
+      // Dono edita o próprio; qualquer logado pode curtir/comentar;
+      // admin pode remover/restaurar/liberar treino sinalizado.
+      allow update: if logado() &&
+        (resource.data.donoId == request.auth.uid || ehAdmin() ||
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['curtidasIds', 'comentarios']));
+      allow delete: if ehAdmin() || (logado() && resource.data.donoId == request.auth.uid);
+    }
+
+    match /mensagens/{mensagemId} {
+      // Só quem participa da conversa lê; quem envia é o remetente.
+      allow read: if logado() &&
+        (resource.data.remetenteId == request.auth.uid ||
+         resource.data.destinatarioId == request.auth.uid || ehAdmin());
+      allow create: if logado() &&
+        request.resource.data.remetenteId == request.auth.uid;
+      allow update: if logado() &&
+        (resource.data.destinatarioId == request.auth.uid || ehAdmin());
+      allow delete: if ehAdmin();
+    }
+
+    match /grupos/{grupoId} {
+      allow read: if logado();
+      allow create: if logado() && request.resource.data.donoId == request.auth.uid;
+      // Dono edita; qualquer logado pode entrar/sair (membrosIds); admin tudo.
+      allow update: if logado() &&
+        (resource.data.donoId == request.auth.uid || ehAdmin() ||
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['membrosIds']));
+      allow delete: if ehAdmin() ||
+        (logado() && resource.data.donoId == request.auth.uid);
+    }
+
+    match /desafios/{desafioId} {
+      allow read: if logado() &&
+        (resource.data.desafianteId == request.auth.uid ||
+         resource.data.desafiadoId == request.auth.uid || ehAdmin());
+      allow create: if logado() &&
+        request.resource.data.desafianteId == request.auth.uid;
+      allow update: if logado() &&
+        (resource.data.desafianteId == request.auth.uid ||
+         resource.data.desafiadoId == request.auth.uid || ehAdmin());
+      allow delete: if ehAdmin();
+    }
+
+    match /denuncias/{denunciaId} {
+      // Quem denunciou e o admin leem; só admin resolve/descarta.
+      allow read: if logado() &&
+        (resource.data.denuncianteId == request.auth.uid || ehAdmin());
+      allow create: if logado() &&
+        request.resource.data.denuncianteId == request.auth.uid;
+      allow update, delete: if ehAdmin();
+    }
+
+    match /anuncios/{anuncioId} {
+      allow read: if logado();
+      allow write: if ehAdmin();
+    }
+
+    match /configRanking/{docId} {
+      allow read: if logado();
+      allow write: if ehAdmin();
+    }
+
+    match /configuracoes/{docId} {
+      allow read: if logado();
+      allow write: if ehAdmin();
+    }
+
+    match /administradores/{uid} {
+      allow read: if ehAdmin();
+      allow write: if false; // só pelo Firebase Console
+    }
+  }
+}
